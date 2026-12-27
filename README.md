@@ -1,6 +1,6 @@
 # InkLab
 
-**[Try InkLab live](https://charan026.github.io/Ml_2026/)** · [Model card](docs/model-card.md) · [Test results](artifacts/report.json)
+**[Try InkLab live](https://charan026.github.io/Inklab/)** · [Model card](docs/model-card.md) · [Test results](artifacts/report.json)
 
 Draw a digit in your browser. All three trained networks run on your device with ONNX Runtime Web. The public edition uses local keyword matching for questions. The Python edition below includes LangGraph, LangChain and optional Ollama generation.
 

@@ -262,7 +262,7 @@ function assistant() {
 async function init() {
   if (browserMode) {
     $('footer span').textContent = 'MNIST · ONNX Runtime Web'
-    $('footer a').href = 'https://github.com/charan026/Ml_2026'
+    $('footer a').href = 'https://github.com/charan026/Inklab'
     $('footer a').innerHTML = 'GitHub ' + icon('arrow-up-right')
     $('#help p').textContent =
       'Your drawing stays in this browser. The three trained models run locally using WebAssembly.'
