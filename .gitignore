@@ -1,6 +1,7 @@
-﻿__pycache__/
-.ipynb_checkpoints/
-*.pyc
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+data/
 .env
-dataset/
-*.zip

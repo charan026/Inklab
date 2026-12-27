@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>InkLab · Neural network playground</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#playground"><img src="/mark.svg" alt="" />InkLab</a>
+        <nav aria-label="Main">
+          <a href="#playground"><i data-icon="mouse-pointer-2"></i>Playground</a>
+          <a href="#benchmarks"><i data-icon="chart-column"></i>Benchmarks</a>
+          <a href="#pipeline"><i data-icon="workflow"></i>Pipeline</a>
+        </nav>
+        <div class="tools">
+          <span id="status">Connecting</span>
+          <button id="guide"><i data-icon="book-open"></i>Guide</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="error" role="alert" hidden></p>
+      <section id="playground">
+        <div class="intro">
+          <div>
+            <h1>Digit playground</h1>
+            <p>Draw a digit from 0 to 9 and see how three neural networks interpret it.</p>
+          </div>
+          <button class="primary ask"><i data-icon="sparkles"></i>Ask InkLab</button>
+        </div>
+        <div class="workspace">
+          <article id="input">
+            <div class="card-head">
+              <h2><i data-icon="pen-line"></i>Input canvas</h2>
+              <div class="controls">
+                <button id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">
+                  <i data-icon="undo-2"></i>
+                </button>
+                <span class="separator"></span>
+                <button id="clear"><i data-icon="trash-2"></i>Clear</button>
+              </div>
+            </div>
+            <div class="board">
+              <div id="blank" hidden>Draw a digit here</div>
+              <canvas id="drawing" aria-label="Draw a single digit or select a sample below"></canvas>
+              <div class="brushes">
+                <button id="pen" aria-label="Pen" title="Pen" aria-pressed="true">
+                  <i data-icon="pencil"></i>
+                </button>
+                <button id="eraser" aria-label="Eraser" title="Eraser" aria-pressed="false">
+                  <i data-icon="eraser"></i>
+                </button>
+              </div>
+              <span class="resolution">28 × 28 px</span>
+            </div>
+            <div class="samples">
+              <span>Try a sample</span>
+              <div id="samples"></div>
+              <button id="shuffle" aria-label="Shuffle samples" title="Shuffle samples">
+                <i data-icon="shuffle"></i>
+              </button>
+            </div>
+          </article>
+          <article id="output">
+            <div class="card-head">
+              <h2><i data-icon="scan-line"></i>Prediction</h2>
+              <span id="agreement" class="badge" role="status">Waiting for input</span>
+            </div>
+            <div class="prediction">
+              <div id="winner">–</div>
+              <div class="confidence">
+                <div id="score" aria-live="polite">—</div>
+                <span>Ensemble confidence</span>
+              </div>
+              <div id="distribution" aria-label="Probability by digit"></div>
+            </div>
+            <div class="models-head">
+              <h3>Model breakdown</h3>
+              <span>Digit</span><span>Confidence</span>
+            </div>
+            <div id="model-list"></div>
+            <div id="review" hidden></div>
+          </article>
+        </div>
+        <article id="insights">
+          <div class="card-head">
+            <h2><i data-icon="layers-3"></i>Model insights</h2>
+            <div class="tabs" role="group" aria-label="Analysis">
+              <button data-tab="maps" aria-pressed="true"><i data-icon="flame"></i>Heatmaps</button>
+              <button data-tab="neighbors" aria-pressed="false">
+                <i data-icon="scan-search"></i>Similar digits
+              </button>
+              <button data-tab="stress" aria-pressed="false">
+                <i data-icon="rotate-ccw"></i>Rotation test
+              </button>
+            </div>
+          </div>
+          <div id="insight"></div>
+        </article>
+        <div class="below">
+          <a href="#pipeline"
+            ><i data-icon="workflow"></i>Inspect this run<i data-icon="arrow-right"></i
+          ></a>
+          <button id="export"><i data-icon="download"></i>Export analysis</button>
+        </div>
+      </section>
+      <section id="benchmarks" hidden></section>
+      <section id="pipeline" hidden></section>
+      <footer>
+        <strong>InkLab</strong><span>MNIST · PyTorch · LangGraph</span
+        ><a href="/docs" target="_blank" rel="noopener">API docs <i data-icon="arrow-up-right"></i></a>
+      </footer>
+    </main>
+    <dialog id="help">
+      <div class="card-head">
+        <h2><i data-icon="book-open"></i>Playground guide</h2>
+        <button class="close" aria-label="Close guide"><i data-icon="x"></i></button>
+      </div>
+      <ol>
+        <li>
+          <b>Draw one digit.</b> The board starts with a handwritten seven. Start drawing to replace it.
+          Use the eraser to edit, or choose an MNIST sample.
+        </li>
+        <li>
+          <b>Read the prediction.</b> Three PyTorch networks vote by averaging their calibrated
+          probabilities. The bars show each model’s confidence in its own top choice.
+        </li>
+        <li>
+          <b>Look for uncertainty.</b> If the models disagree or confidence falls below 90%, inspect the
+          alternatives. Scribbles and letters can still produce confident predictions.
+        </li>
+        <li>
+          <b>Explore the evidence.</b> Hide patches with Heatmaps, check nearby examples, or challenge
+          the prediction with rotations. Ask InkLab retrieves explanations for your current input.
+        </li>
+        <li>
+          <b>Explore a failure.</b> Open Benchmarks to load a misclassified test digit. Pipeline shows
+          the actual steps run for the current input.
+        </li>
+      </ol>
+      <p>Your drawing is analyzed on this server and is not saved by InkLab.</p>
+    </dialog>
+    <dialog id="chat">
+      <div class="card-head">
+        <h2><i data-icon="sparkles"></i>Ask InkLab</h2>
+        <button class="close" aria-label="Close assistant"><i data-icon="x"></i></button>
+      </div>
+      <div id="context"></div>
+      <div id="messages" aria-live="polite"></div>
+      <div id="prompts"></div>
+      <form>
+        <input
+          aria-label="Question"
+          placeholder="Ask about this prediction…"
+          required
+          maxlength="400"
+          autocomplete="off"
+        /><button class="primary" aria-label="Send question"><i data-icon="send-horizontal"></i></button>
+      </form>
+    </dialog>
+  </body>
+</html>

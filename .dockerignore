@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!artifacts
+!web
+!inklab
+**/__pycache__
