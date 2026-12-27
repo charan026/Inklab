@@ -10,7 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 
 def check(page):
     page.goto(os.getenv("INKLAB_URL", "http://127.0.0.1:8000/"))
-    expect(page.locator("#winner")).to_have_text("7")
+    expect(page.locator("#winner")).to_have_text("7", timeout=60000)
     expect(page.locator(".heat canvas")).to_have_count(3)
     page.click("#clear")
     expect(page.locator("#winner")).to_have_text("–")

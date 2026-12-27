@@ -1,4 +1,4 @@
-import { $, api, download, icon, models, pct, tag } from './ui.js'
+import { $, browserMode, api, download, icon, models, pct, tag } from './ui.js'
 import { raster, showSample } from './board.js'
 
 const label = (k) => (k === 'ensemble' ? '<b>Ensemble</b>' : tag(k))
@@ -180,7 +180,7 @@ const steps = {
 
 export function pipeline(run, report) {
   const page = $('#pipeline')
-  page.innerHTML = `<div class="intro"><div><h1>Inference pipeline</h1><p>LangGraph execution trace for the current drawing.</p></div>${link}</div>`
+  page.innerHTML = `<div class="intro"><div><h1>Inference pipeline</h1><p>${browserMode ? 'Browser' : 'LangGraph'} execution trace for the current drawing.</p></div>${link}</div>`
   if (!run) {
     page.innerHTML += '<article>Draw a digit or load a sample to inspect a run.</article>'
     return
@@ -200,7 +200,7 @@ export function pipeline(run, report) {
       ${(run.alternatives || []).map((a) => `<p>Digit ${a.digit} · ${a.supporters.map((k) => models[k][0]).join(', ') || 'No votes'}</p>`).join('')}
       <p>Weights · ${report.sha256.slice(0, 12)}</p></article>
       <article><h2>${icon('sparkles')}Ask InkLab</h2>
-        <p>When you ask a question, a LangChain retriever ranks evidence from the run and benchmark report. An optional Ollama model can summarize it.</p>
+        <p>${browserMode ? 'This public demo uses keyword matching to select evidence from the current run. The Python edition includes LangChain retrieval and optional Ollama generation.' : 'When you ask a question, a LangChain retriever ranks evidence from the run and benchmark report. An optional Ollama model can summarize it.'}</p>
         <button class="outline" id="open-chat">Ask about this run</button></article></aside></div>`
   $('#normalized').append(raster(run.input))
   $('#open-chat').onclick = () => $('.ask').click()

@@ -1,7 +1,7 @@
 import { initBoard, raster, showSample } from './board.js'
 import { benchmarks, pipeline } from './reports.js'
 
-import { $, $$, api, pct, models, tag, icon, download } from './ui.js'
+import { $, $$, browserMode, api, pct, models, tag, icon, download } from './ui.js'
 
 let pixels, analysis, report, source
 let tab = 'maps'
@@ -47,7 +47,8 @@ function display() {
     status.innerHTML = warn
       ? icon('triangle-alert') + 'Review suggested'
       : icon('check-check') + 'All models agree'
-  } else status.textContent = pixels ? 'Analyzing…' : 'Waiting for input'
+  } else
+    status.textContent = pixels ? (browserMode ? 'Running models…' : 'Analyzing…') : 'Waiting for input'
   $('#distribution').innerHTML = Array.from({ length: 10 }, (_, i) => {
     const value = result?.probabilities[i] ?? 0
     return `<div class="bin ${i === winner ? 'top-bin' : ''}" title="Digit ${i} · ${pct(value, 3)}">
@@ -259,6 +260,13 @@ function assistant() {
 }
 
 async function init() {
+  if (browserMode) {
+    $('footer span').textContent = 'MNIST · ONNX Runtime Web'
+    $('footer a').href = 'https://github.com/charan026/Ml_2026'
+    $('footer a').innerHTML = 'GitHub ' + icon('arrow-up-right')
+    $('#help p').textContent =
+      'Your drawing stays in this browser. The three trained models run locally using WebAssembly.'
+  }
   $$('[data-icon]').forEach((el) => (el.outerHTML = icon(el.dataset.icon)))
   window.onhashchange = route
   route()
@@ -281,7 +289,7 @@ async function init() {
   $('.ask').disabled = $('#export').disabled = true
   report = await api('report')
   $('#status').className = 'ready'
-  $('#status').textContent = 'System online'
+  $('#status').textContent = browserMode ? 'Browser inference' : 'System online'
   initBoard(analyze)
   assistant()
   benchmarks(report)

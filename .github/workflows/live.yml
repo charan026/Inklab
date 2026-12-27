@@ -1,0 +1,27 @@
+name: Live demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository_owner == 'charan026'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Verify public drawing, inference, reports and export
+        env:
+          INKLAB_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python tests/browser_smoke.py

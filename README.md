@@ -1,5 +1,9 @@
 # InkLab
 
+**[Try InkLab live](https://charan026.github.io/Ml_2026/)** · [Model card](docs/model-card.md) · [Test results](artifacts/report.json)
+
+Draw a digit in your browser. All three trained networks run on your device with ONNX Runtime Web. The public edition uses local keyword matching for questions. The Python edition below includes LangGraph, LangChain and optional Ollama generation.
+
 **When should three neural networks be trusted to read a handwritten digit?** InkLab lets you draw a digit, inspect each model’s evidence and explore what happens when a review policy encounters unfamiliar handwriting.
 
 On 10,000 held-out MNIST images, the ensemble got **99.32%** right. Requiring unanimous votes and at least 90% confidence flagged 380 images and caught **65 of 68 errors**. The most useful demo starts with the three mistakes that got through.
@@ -93,6 +97,21 @@ python tests/browser_smoke.py
 ```
 
 [GitHub Actions](.github/workflows/checks.yml) runs lint, format checks, model and API tests, and the browser workflow against bundled weights. Tests use the local retrieval path.
+
+## Browser deployment
+
+GitHub Pages serves the generated site from the root of the `gh-pages` branch. The deployment uses only relative asset paths. The worker runs WebAssembly inference, occlusion tests, rotation and gallery search locally. The full Python server remains available for API users.
+
+To rebuild the static edition, start with the Python environment above and Node.js 22 or later. The exporter verifies the model fingerprint and validates the exported ONNX graph.
+
+```bash
+python -m pip install onnx==1.19.1
+npm ci --prefix site --ignore-scripts
+python -m inklab.export_site
+python -m http.server 4173 --bind 127.0.0.1 --directory _site
+```
+
+With the Python service running on port 8000 as well, run `python tests/browser_parity.py` in another terminal. It compares the browser and server on one test image of each digit plus the missed errors. To publish an updated release, push the contents of `_site/` to the root of `gh-pages` including `.nojekyll`. Run [Live demo](.github/workflows/live.yml) after Pages finishes deploying.
 
 ## API example
 

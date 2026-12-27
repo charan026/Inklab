@@ -1,6 +1,6 @@
 export const $ = (selector) => document.querySelector(selector)
 export const $$ = (selector) => [...document.querySelectorAll(selector)]
-export const icon = (name) => `<svg aria-hidden="true"><use href="/icons.svg#${name}"></use></svg>`
+export const icon = (name) => `<svg aria-hidden="true"><use href="./icons.svg#${name}"></use></svg>`
 export const pct = (n, digits = 1) => (100 * n).toFixed(digits) + '%'
 export const models = {
   cnn: ['CNN', 'Convolutional network', '#455bfa', 'layers-3'],
@@ -9,7 +9,12 @@ export const models = {
 }
 export const tag = (k) => `<span class="tag" style="--color:${models[k][2]}">${models[k][0]}</span>`
 
+export const browserMode = document.documentElement.hasAttribute('data-browser')
 export async function api(path, body) {
+  if (browserMode) {
+    const { browserApi } = await import('./browser.js')
+    return browserApi(path, body)
+  }
   const response = await fetch(
     '/api/' + path,
     body
